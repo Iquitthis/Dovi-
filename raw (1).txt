@@ -471,36 +471,14 @@ do
     end, 990)
 
     tbl4 = {
-        SupaTech = Window:Tab({Title = "Supa ", Icon = "lucide:sword", Opened = true}),
         SideDash = Window:Tab({
             Title = "Hook Dash [Beta]",
             Icon = "geist:anchor",
             Opened = true,
         }),
-        LoopDash = Window:Tab({
-            Title = "Loop Dash",
-            Icon = "lucide:refresh-ccw-dot",
-            Opened = true,
-        }),
         LoopDashv2 = Window:Tab({
             Title = "Loop Dash v2",
             Icon = "lucide:refresh-ccw-dot",
-            Opened = true,
-        }),
-        KittyTech = Window:Tab({Title = "Kitty Tech", Icon = "lucide:cat", Opened = true}),
-        KAKYO = Window:Tab({
-            Title = "Kyoto Combo",
-            Icon = "lucide:step-forward",
-            Opened = true,
-        }),
-        LethalDash = Window:Tab({
-            Title = "Lethal Dash",
-            Icon = "geist:arrow-up-down",
-            Opened = true,
-        }),
-        M1Reset = Window:Tab({
-            Title = "M1 Reset",
-            Icon = "geist:clock-dashed",
             Opened = true,
         }),
         InstantTwisted = Window:Tab({
@@ -509,19 +487,12 @@ do
             Opened = true,
         }),
         AutoBlock = Window:Tab({Title = "AutoBlock", Icon = "lucide:shield", Opened = true}),
-        YOYO = Window:Tab({Title = "Kiba", Icon = "lucide:crosshair", Opened = true}),
         AutoCounter = Window:Tab({
             Title = "Auto Counter",
             Icon = "lucide:shield-user",
             Opened = true,
         }),
         HitboxAbuse = Window:Tab({Title = "HitboxAbuse", Icon = "geist:box", Opened = true}),
-        TechHelper = Window:Tab({
-            Title = "Tech Helper",
-            Icon = "lucide:hand-helping",
-            Opened = true,
-        }),
-        Animations = Window:Tab({Title = "Animations", Icon = "lucide:play", Opened = true}),
         Utilities = Window:Tab({
             Title = "Utilities",
             Icon = "lucide:square-plus",
@@ -558,7 +529,7 @@ do
         }),
     }
 
-    tbl4.SupaTech:Select()
+    tbl4.SideDash:Select()
 
     Window:Dialog({
         Icon = "rbxassetid://88536674439005",
@@ -1727,13 +1698,6 @@ do
         hookDashDebug("HookDash stopped and cleaned")
     end
 
-    tbl4.KittyTech:Paragraph({
-        Title = "Kitty Tech",
-        Desc = "Made by ItzSoph — credits to him! (W.I.P)",
-        Image = "swords",
-        ImageSize = 20,
-        Color = Color3.fromHex("#ff6b6b"),
-    })
 
     local tbl8 = {Enabled = false}
 
@@ -1948,56 +1912,9 @@ do
 
     localPlayer.CharacterAdded:Connect(fn16)
 
-    tbl4.KittyTech:Toggle({
-        Title = "Enable Kitty Tech",
-        Flag = "Save1",
-        Value = tbl8.Enabled,
-        Callback = function(enabled)
-            tbl8.Enabled = enabled
 
-            if not enabled then
-                fn11()
-            end
-        end,
-    })
 
-    tbl4.KittyTech:Dropdown({
-        Title = "Ping Preset",
-        Flag = "Save2",
-        Values = {"10ms", "40ms ", "60MS", "100mS", "200ms"},
-        Value = "60ms (Default)",
-        Callback = function(arg)
-            local v = ({
-                ["10ms (LAN)"] = 10,
-                ["40ms (Good)"] = 40,
-                ["60ms (Default)"] = 60,
-                ["100ms (High)"] = 100,
-                ["200ms (Very High)"] = 200,
-            })[arg]
 
-            local pingMs = v or 60
-            tbl9.pingMs = pingMs
-            tbl9.postDashWait = fn10(tbl9.pingMs)
-        end,
-    })
-
-    tbl4.KittyTech:Slider({
-        Title = "Custom Ping (ms)",
-        Flag = "Save3",
-        Value = {Min = 10, Max = 400, Default = tbl9.pingMs},
-        Callback = function(arg)
-            tbl9.pingMs = tonumber(arg)
-            tbl9.postDashWait = fn10(tbl9.pingMs)
-        end,
-    })
-
-    tbl4.KittyTech:Paragraph({
-        Title = "Sorry !",
-        Desc = "Other configs will come in feture updates !",
-        Image = "lucide:sad",
-        ImageSize = 20,
-        Color = Color3.fromHex("#ff6b6b"),
-    })
 
     tbl4.AutoBlock:Paragraph({
         Title = "AutoBlock (W.I.P)",
@@ -10130,69 +10047,10 @@ end
 
 _G.ClearAvatarChangerApplied = clearAppliedItems
 
-tbl4.SupaTech:Paragraph({
-    Title = "Supa Tech",
-    Desc = "Dash in them",
-    Image = "lucide:sword",
-    ImageSize = 20,
-    Color = Color3.fromHex("#ff6b6b"),
-})
 
-tbl4.SupaTech:Toggle({
-    Title = "Enable Feature",
-    Flag = "Save13",
-    Value = tbl2.supa,
-    Callback = function(supa)
-        tbl2.supa = supa
 
-        if supa then
-            if localPlayer.Character then
-                fn4(localPlayer.Character)
-            end
-        elseif tbl3.supa then
-            tbl3.supa:Disconnect()
-            tbl3.supa = nil
-        end
-    end,
-})
 
-tbl4.SupaTech:Toggle({
-    Title = "Helper",
-    Flag = "Save14",
-    Desc = "Use this to headtab",
-    Value = tbl2.upperGrasp,
-    Callback = function(upperGrasp)
-        tbl2.upperGrasp = upperGrasp
-        SetupUpperGrasp()
 
-        if not upperGrasp then
-            lib:Notify({
-                Title = "Upper Grasp",
-                Content = "Disabled",
-                Duration = 2,
-                Icon = "lucide:hand",
-            })
-        end
-    end,
-})
-
-tbl4.SupaTech:Slider({
-    Title = "Supa Delay (ms)",
-    Flag = "Save15",
-    Value = {Min = 0, Max = 500, Default = tbl.supaDelay * 1000},
-    Callback = function(arg)
-        tbl.supaDelay = tonumber(arg) / 1000
-    end,
-})
-
-tbl4.SupaTech:Slider({
-    Title = "Supa Speed (x10)",
-    Flag = "Save16",
-    Value = {Min = 5, Max = 25, Default = tbl.supaSpeed * 10},
-    Callback = function(arg)
-        tbl.supaSpeed = tonumber(arg) / 10
-    end,
-})
 
 tbl4.SideDash:Paragraph({
     Title = "Hook Dash",
@@ -10293,49 +10151,9 @@ tbl4.SideDash:Paragraph({
     Color = Color3.fromHex("#ff6b6b"),
 })
 
-tbl4.LoopDash:Paragraph({
-    Title = "Loop Dash",
-    Desc = "Do a loop while dashing",
-    Image = "lucide:refresh-ccw-dot",
-    ImageSize = 20,
-    Color = Color3.fromHex("#4ecdc4"),
-})
 
-tbl4.LoopDash:Toggle({
-    Title = "Enable Feature",
-    Flag = "Save20",
-    Value = tbl2.loop,
-    Callback = function(loop)
-        tbl2.loop = loop
 
-        if loop then
-            if localPlayer.Character then
-                fn7(localPlayer.Character)
-            end
-        elseif tbl3.loop then
-            tbl3.loop:Disconnect()
-            tbl3.loop = nil
-        end
-    end,
-})
 
-tbl4.LoopDash:Slider({
-    Title = "Loop Delay ",
-    Flag = "Save21",
-    Value = {Min = 0, Max = 500, Default = tbl.loopDelay * 1000},
-    Callback = function(arg)
-        tbl.loopDelay = tonumber(arg) / 1000
-    end,
-})
-
-tbl4.LoopDash:Slider({
-    Title = "Loop Radius",
-    Flag = "Save22",
-    Value = {Min = 2, Max = 10, Default = tbl.loopRadius},
-    Callback = function(arg)
-        tbl.loopRadius = tonumber(arg)
-    end,
-})
 
 tbl4.LoopDashv2:Paragraph({
     Title = "Loop Dash v2 / Rework",
@@ -10427,182 +10245,13 @@ tbl4.LoopDashv2:Slider({
     end,
 })
 
-tbl4.KAKYO:Paragraph({
-    Title = "Auto Kyoto tech!",
-    Desc = "Flowing water into lethal",
-    Image = "lucide:step-forward",
-    ImageSize = 20,
-    Color = Color3.fromHex("#052f8a"),
-})
 
-tbl4.KAKYO:Toggle({
-    Title = "Auto Kyoto",
-    Flag = "Save29",
-    Value = kakyoAutoEnabled,
-    Callback = function(arg)
-        kakyoAutoEnabled = arg
 
-        if arg then
-            KAKYO_Start()
-        else
-            KAKYO_Stop()
-        end
-    end,
-})
 
-tbl4.KAKYO:Slider({
-    Title = "Distance",
-    Flag = "Save30",
-    Value = {Min = 0, Max = 50, Default = kakyoDistance},
-    Callback = function(arg)
-        local floor = math.floor
-        local num = tonumber(arg)
-        local v3 = num or kakyoDistance
-        local v4 = floor(v3)
-        kakyoDistance = v4
-    end,
-})
 
-local kakyo = tbl4.KAKYO
-local slider2 = kakyo.Slider
-local tbl13 = {Title = "Delay", Flag = "Save31"}
-local value2 = {Min = 1, Max = 1000}
-local floor = math.floor
-local v3 = kakyoStartDelay
-local n_6 = v3 or 0
-value2.Default = floor(n_6 * 1000)
-tbl13.Value = value2
 
-tbl13.Callback = function(arg)
-    local num = tonumber(arg)
-    local n_7 = num or 0
-    kakyoStartDelay = n_7 / 1000
-end
 
-slider2(kakyo, tbl13)
 
-tbl4.KAKYO:Toggle({
-    Title = "Auto Hunter Surf",
-    Flag = "Save32",
-    Value = tbl2.autoSurf,
-    Callback = function(autoSurf)
-        tbl2.autoSurf = autoSurf
-
-        if autoSurf then
-            setupAutoSurf()
-        else
-            if autoSurfCharConnection then
-                autoSurfCharConnection:Disconnect()
-                autoSurfCharConnection = nil
-            end
-
-            if autoSurfRenderConnection then
-                autoSurfRenderConnection:Disconnect()
-                autoSurfRenderConnection = nil
-            end
-
-            autoSurfActive = false
-            autoSurfIsTweening = false
-        end
-    end,
-})
-
-tbl4.LethalDash:Paragraph({
-    Title = "Lethal Dash",
-    Flag = "Save33",
-    Desc = "Lethal water into a dash",
-    Image = "geist:arrow-up-down",
-    ImageSize = 20,
-    Color = Color3.fromHex("#eb4d4b"),
-})
-
-tbl4.LethalDash:Toggle({
-    Title = "Enable LethalDash",
-    Flag = "Save34",
-    Value = tbl2.autoLockJump,
-    Callback = function(autoLockJump)
-        tbl2.autoLockJump = autoLockJump
-        SetupAutoLockJump()
-    end,
-})
-
-tbl4.LethalDash:Slider({
-    Title = "First flick delay",
-    Flag = "Save35",
-    Value = {Min = 0, Max = 10, Default = tbl2.autoLockJumpWaitRemote},
-    Callback = function(arg)
-        local autoLockJumpWaitRemote3 = tonumber(arg)
-        tbl2.autoLockJumpWaitRemote = autoLockJumpWaitRemote3
-    end,
-})
-
-tbl4.LethalDash:Slider({
-    Title = "Smoothness",
-    Flag = "Save36",
-    Value = {
-        Min = 20,
-        Max = 1000,
-        Default = tbl2.autoLockJumpResponsiveness,
-    },
-    Callback = function(arg)
-        local autoLockJumpResponsiveness2 = tonumber(arg)
-        tbl2.autoLockJumpResponsiveness = autoLockJumpResponsiveness2
-    end,
-})
-
-tbl4.LethalDash:Toggle({
-    Title = "Auto Lethal Dunk",
-    Flag = "Save37",
-    Value = tbl2.autoWhirlwindDunk,
-    Callback = function(autoWhirlwindDunk)
-        tbl2.autoWhirlwindDunk = autoWhirlwindDunk
-
-        if autoWhirlwindDunk then
-            setupAutoWhirlwindDunk()
-        else
-            if autoWhirlwindDunkConnection then
-                autoWhirlwindDunkConnection:Disconnect()
-                autoWhirlwindDunkConnection = nil
-            end
-
-            autoWhirlwindDunkIsTeleporting = false
-            autoWhirlwindDunkLastTrack = nil
-        end
-    end,
-})
-
-tbl4.M1Reset:Button({
-    Title = "Execute M1 Reset Script",
-    Icon = "zap",
-    Callback = function()
-        loadstring("            local Players=game:GetService(\"Players\");local Plr=Players.LocalPlayer;local UIS=game:GetService(\"UserInputService\");local TweenService=game:GetService(\"TweenService\");local RunService=game:GetService(\"RunService\");local Workspace=game:GetService(\"Workspace\");local ReplicatedStorage=game:GetService(\"ReplicatedStorage\");local VIM;pcall(function()VIM=game:GetService(\"VirtualInputManager\")end)VIM=VIM or rawget(_G,\"VirtualInputManager\") or (rawget(_G,\"syn\") and rawget(_G,\"syn\").virtual_input) or rawget(_G,\"virtualinputmanager\");local KEYBINDS={M1_RESET=Enum.KeyCode.R,EMOTE_DASH=Enum.KeyCode.T};getgenv().connections=getgenv().connections or {} if type(getgenv().connections)==\"table\"then for _,c in ipairs(getgenv().connections)do pcall(function()if c and c.Disconnect then c:Disconnect()end end)end end;getgenv().connections={};local function chooseGuiParent(timeout)timeout=timeout or 2;if type(gethui)==\"function\"then local ok,g=pcall(gethui)if ok and g then return g end end;if Plr then local s=tick() while tick()-s<timeout do if Plr:FindFirstChild(\"PlayerGui\")then return Plr.PlayerGui end task.wait(0.05)end if Plr:FindFirstChild(\"PlayerGui\")then return Plr.PlayerGui end end;local ok,core=pcall(function()return game:GetService(\"CoreGui\")end)if ok and core then return core end;return game:GetService(\"StarterGui\")end;local GuiParent=chooseGuiParent(3);pcall(function()for _,name in ipairs({\"M1_RESET_UI\",\"TSB_UI\",\"M1ResetUI\"})do local old=GuiParent:FindFirstChild(name)if old then old:Destroy()end end end);local function protectGui(g)local _syn=rawget(_G,\"syn\")if _syn and type(_syn.protect_gui)==\"function\"then pcall(function()_syn.protect_gui(g)end)end end;local Themes={{name=\"Dark\",Panel=Color3.fromRGB(30,30,30),Button=Color3.fromRGB(50,50,50),Accent=Color3.fromRGB(200,200,200),Text=Color3.fromRGB(255,255,255)},{name=\"Gray\",Panel=Color3.fromRGB(60,60,60),Button=Color3.fromRGB(80,80,80),Accent=Color3.fromRGB(150,150,150),Text=Color3.fromRGB(255,255,255)},{name=\"Black\",Panel=Color3.fromRGB(20,20,20),Button=Color3.fromRGB(40,40,40),Accent=Color3.fromRGB(100,100,100),Text=Color3.fromRGB(255,255,255)},{name=\"Neon\",Panel=Color3.fromRGB(10,10,10),Button=Color3.fromRGB(0,200,255),Accent=Color3.fromRGB(255,0,255),Text=Color3.fromRGB(255,255,255)},{name=\"Cyber\",Panel=Color3.fromRGB(15,15,20),Button=Color3.fromRGB(35,35,45),Accent=Color3.fromRGB(0,255,150),Text=Color3.fromRGB(255,255,255)}};local themeIndex,Theme=1,Themes[1];local function roundify(inst,r)local c=Instance.new(\"UICorner\")c.CornerRadius=UDim.new(0,r or 12)c.Parent=inst end;local function stroke(inst,color,thickness,trans)local s=Instance.new(\"UIStroke\")s.Color=color or Theme.Accent s.Thickness=thickness or 1 s.Transparency=trans or 0.5 s.Parent=inst end;local rootGui=nil;local floats={};local isPerformingAction=false;local animCache={};local camera=Workspace.CurrentCamera;local function getCharacter()local char=Plr and Plr.Character;local humanoid=char and char:FindFirstChildOfClass(\"Humanoid\");return char,humanoid end;local function Stopallanimation()local _,humanoid=getCharacter() if humanoid then local animator=humanoid:FindFirstChildOfClass(\"Animator\") if animator then local success,tracks=pcall(function()return animator:GetPlayingAnimationTracks()end) if success and tracks then for _,track in ipairs(tracks)do pcall(function()track:Stop()end)end end end end end;local function playAnimation(animationId)local _,humanoid=getCharacter() if not humanoid then return end;local animator=humanoid:FindFirstChildOfClass(\"Animator\") if not animator then animator=Instance.new(\"Animator\") animator.Parent=humanoid end;local animation=animCache[animationId] if not animation then animation=Instance.new(\"Animation\") animation.AnimationId=\"rbxassetid://\"..tostring(animationId) animCache[animationId]=animation end;local ok,animTrack=pcall(function()return animator:LoadAnimation(animation)end) if not ok or not animTrack then return end;animTrack.Priority=Enum.AnimationPriority.Action;animTrack:Play();pcall(function()animTrack:AdjustSpeed(1.2)end);return animTrack end;local function rotateCharacter(degrees) if isPerformingAction then return end;isPerformingAction=true;local character,_=getCharacter() local rootPart=character and character:FindFirstChild(\"HumanoidRootPart\") if rootPart then pcall(function() rootPart.CFrame=rootPart.CFrame*CFrame.Angles(0,math.rad(degrees),0);local camPos=camera and camera.CFrame.Position or rootPart.Position+Vector3.new(0,5,0);local camY=camPos.Y;local distanceVec=camPos-rootPart.Position;local flatVec=Vector3.new(distanceVec.X,0,distanceVec.Z);local rotatedVec=CFrame.fromAxisAngle(Vector3.yAxis,math.rad(degrees))*flatVec;local newCamPos=rootPart.Position+rotatedVec;if camera and camera:IsA(\"Camera\") then camera.CFrame=CFrame.lookAt(Vector3.new(newCamPos.X,camY,newCamPos.Z),rootPart.Position) end end) end;isPerformingAction=false end;local function sideDash(direction,distance,duration) if isPerformingAction then return end;isPerformingAction=true;local character,_=getCharacter() local rootPart=character and character:FindFirstChild(\"HumanoidRootPart\") if rootPart then local tween=TweenService:Create(rootPart,TweenInfo.new(duration,Enum.EasingStyle.Sine,Enum.EasingDirection.Out),{CFrame=rootPart.CFrame*CFrame.new(direction*distance,0,0)}) pcall(function()tween:Play()end) if tween then pcall(function()tween.Completed:Wait()end) end pcall(function()tween:Destroy()end) end;isPerformingAction=false end;local function impulseDash(direction,distance,height,power,duration) if isPerformingAction then return end;isPerformingAction=true;local character,_=getCharacter() local rootPart=character and character:FindFirstChild(\"HumanoidRootPart\") if rootPart then local force=Instance.new(\"BodyVelocity\") local vec=(rootPart.CFrame.RightVector*direction*distance+Vector3.new(0,height,0)) if vec.Magnitude==0 then vec=Vector3.new(0,1,0) end;force.Velocity=vec.Unit*power;force.MaxForce=Vector3.new(math.huge,math.huge,math.huge);force.Parent=rootPart;task.delay(duration,function() pcall(function()force:Destroy()end) end) end;isPerformingAction=false end;local function doM1Reset() Stopallanimation();pcall(function()playAnimation(10480793962)end);pcall(function()sideDash(1,26,0.22)end);pcall(function()rotateCharacter(70)end);task.wait(0.003);pcall(function() if VIM and type(VIM.SendKeyEvent)==\"function\" then VIM:SendKeyEvent(true,Enum.KeyCode.Q,false,game) VIM:SendKeyEvent(false,Enum.KeyCode.Q,false,game) end end) end;local function doEmoteDash() Stopallanimation();pcall(function()playAnimation(10480793962)end);pcall(function()rotateCharacter(90)end);pcall(function()impulseDash(1,38,8,95,0.27)end) end;local vimAvailable=(VIM and type(VIM.SendKeyEvent)==\"function\");rootGui=Instance.new(\"ScreenGui\") rootGui.Name=\"M1_RESET_UI\" rootGui.ResetOnSpawn=false rootGui.IgnoreGuiInset=true rootGui.DisplayOrder=9999 rootGui.ZIndexBehavior=Enum.ZIndexBehavior.Global;local function setRootParent() local parent=(Plr and Plr:FindFirstChild(\"PlayerGui\")) or game:GetService(\"CoreGui\") or game:GetService(\"StarterGui\");local ok=pcall(function() rootGui.Parent=parent end);if ok and rootGui.Parent then return true end;local alt=chooseGuiParent(2);local ok2=pcall(function() rootGui.Parent=alt end);return ok2 and rootGui.Parent end;setRootParent();protectGui(rootGui);local function applyTheme() for _,inst in ipairs(rootGui:GetDescendants())do if inst:IsA(\"TextLabel\") or inst:IsA(\"TextButton\") then inst.TextColor3=Theme.Text end if inst:IsA(\"Frame\") then inst.BackgroundColor3=Theme.Panel end if inst:IsA(\"TextButton\") and inst.Name~=\"MobileBtn\" then inst.BackgroundColor3=Theme.Button end local s=inst:FindFirstChildOfClass(\"UIStroke\") if s then pcall(function() s.Color=Theme.Accent end) end end for _,f in ipairs(floats)do if f then f.BackgroundColor3=Theme.Button f.TextColor3=Theme.Text local s=f:FindFirstChildOfClass(\"UIStroke\") if s then pcall(function() s.Color=Theme.Accent end) end end end end;local Intro=Instance.new(\"Frame\",rootGui) Intro.Size=UDim2.fromOffset(300,160) Intro.Position=UDim2.new(0.5,-150,0.1,-200) Intro.BackgroundColor3=Theme.Panel Intro.BackgroundTransparency=0.15 roundify(Intro,14) stroke(Intro,Theme.Accent,1,0.5);local IntroTxt=Instance.new(\"TextLabel\",Intro) IntroTxt.Size=UDim2.fromScale(1,1) IntroTxt.BackgroundTransparency=1 IntroTxt.TextColor3=Theme.Text IntroTxt.Font=Enum.Font.GothamBold IntroTxt.TextSize=20 IntroTxt.TextWrapped=true IntroTxt.Text=\"M1 Reset by dovi!\\nKeybinds: R = M1 Reset | T = Emote Dash\" pcall(function()TweenService:Create(Intro,TweenInfo.new(0.5,Enum.EasingStyle.Bounce,Enum.EasingDirection.Out),{Position=UDim2.new(0.5,-150,0.1,0)}):Play()end) task.delay(4,function() pcall(function()TweenService:Create(Intro,TweenInfo.new(0.3,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Position=UDim2.new(0.5,-150,0.1,-200)}):Play()end) task.wait(0.4) pcall(function() if Intro and Intro.Parent then Intro:Destroy() end end) end);local Panel=Instance.new(\"Frame\",rootGui) Panel.Size=UDim2.new(0,190,0,200) Panel.Position=UDim2.new(0,20,0.5,0) Panel.BackgroundColor3=Theme.Panel Panel.BackgroundTransparency=1 roundify(Panel,16) stroke(Panel,Theme.Accent,1,0.5) pcall(function()TweenService:Create(Panel,TweenInfo.new(0.4),{BackgroundTransparency=0.2}):Play()end);do local dragging,dragInput,dragStart,startPos=false,nil,nil,nil;Panel.InputBegan:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then dragging=true dragInput=input dragStart=input.Position startPos=Panel.Position input.Changed:Connect(function() if input.UserInputState==Enum.UserInputState.End then dragging=false end end) end end);Panel.InputChanged:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then dragInput=input end end);RunService.RenderStepped:Connect(function() if dragging and dragInput and dragStart and startPos then local delta=dragInput.Position-dragStart Panel.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+delta.X,startPos.Y.Scale,startPos.Y.Offset+delta.Y) end end) end;local Header=Instance.new(\"Frame\",Panel) Header.Size=UDim2.new(1,0,0,34) Header.BackgroundTransparency=1;local Title=Instance.new(\"TextLabel\",Header) Title.Size=UDim2.new(1,-130,1,0) Title.Position=UDim2.new(0,12,0,0) Title.BackgroundTransparency=1 Title.Text=\"M1 reset by dovi!\" Title.Font=Enum.Font.GothamBlack Title.TextSize=16 Title.TextColor3=Theme.Text Title.TextXAlignment=Enum.TextXAlignment.Left;local ThemeBtn=Instance.new(\"TextButton\",Header) ThemeBtn.Size=UDim2.new(0,100,0,30) ThemeBtn.Position=UDim2.new(1,-110,0.5,-15) ThemeBtn.BackgroundColor3=Theme.Button ThemeBtn.TextColor3=Theme.Text ThemeBtn.Font=Enum.Font.GothamBold ThemeBtn.TextSize=14 ThemeBtn.Text=\"Theme: \"..Theme.name roundify(ThemeBtn,10) stroke(ThemeBtn,Theme.Accent,1,0.5) ThemeBtn.MouseButton1Click:Connect(function() themeIndex=themeIndex%#Themes+1 Theme=Themes[themeIndex] ThemeBtn.Text=\"Theme: \"..Theme.name applyTheme() end);local factoryButtons={} local function makeBtn(text,y,cb) local b=Instance.new(\"TextButton\",Panel) b.Size=UDim2.new(1,-24,0,44) b.Position=UDim2.new(0,12,0,y) b.BackgroundColor3=Theme.Button b.TextColor3=Theme.Text b.Font=Enum.Font.GothamBold b.TextSize=16 b.Text=text roundify(b,12) stroke(b,Theme.Accent,1,0.5) b.AutoButtonColor=false b.MouseEnter:Connect(function() pcall(function()TweenService:Create(b,TweenInfo.new(0.15),{BackgroundColor3=Theme.Accent,Size=UDim2.new(1,-22,0,46)}):Play()end) end) b.MouseLeave:Connect(function() pcall(function()TweenService:Create(b,TweenInfo.new(0.15),{BackgroundColor3=Theme.Button,Size=UDim2.new(1,-24,0,44)}):Play()end) end) b.MouseButton1Down:Connect(function() pcall(function()TweenService:Create(b,TweenInfo.new(0.1),{Size=UDim2.new(1,-26,0,42)}):Play()end) end) b.MouseButton1Up:Connect(function() pcall(function()TweenService:Create(b,TweenInfo.new(0.1),{Size=UDim2.new(1,-22,0,46)}):Play()end) end) b.MouseButton1Click:Connect(function() task.spawn(function() pcall(cb) end) end) table.insert(factoryButtons,b) return b end;local btnM1=makeBtn(\"M1 Reset\",54,doM1Reset) local btnEmote=makeBtn(\"Emote Dash\",104,doEmoteDash) local btnUnload=makeBtn(\"Unload\",154,function() for _,c in ipairs(getgenv().connections)do pcall(function() if c and c.Disconnect then c:Disconnect() end end) end getgenv().connections={} pcall(function()rootGui:Destroy()end) end);local mobileMode=false;local function createFloat(btn,idx) task.wait(0.1) local screenSize=camera and camera.ViewportSize or Vector2.new(1920,1080) local baseX=20+(idx-1)*150 local baseY=screenSize.Y-100 local f=Instance.new(\"TextButton\",rootGui) f.Size=UDim2.new(0,140,0,45) f.Position=UDim2.new(0,math.clamp(baseX,12,screenSize.X-150),0,math.clamp(baseY,12,screenSize.Y-60)) f.BackgroundColor3=Theme.Button f.TextColor3=Theme.Text f.Font=btn.Font f.TextSize=btn.TextSize f.Text=btn.Text roundify(f,12) stroke(f,Theme.Accent,1,0.5) f.ZIndex=100 f.BackgroundTransparency=1 f.TextTransparency=1 pcall(function()TweenService:Create(f,TweenInfo.new(0.3),{BackgroundTransparency=0,TextTransparency=0}):Play()end) f.MouseButton1Click:Connect(function() if f.Text:match(\"M1\") then pcall(doM1Reset) elseif f.Text:match(\"Emote\") then pcall(doEmoteDash) end end) do local dragging,dragInput,dragStart,startPos=false,nil,nil,nil f.InputBegan:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then dragging=true dragInput=input dragStart=input.Position startPos=Vector2.new(f.Position.X.Offset,f.Position.Y.Offset) input.Changed:Connect(function() if input.UserInputState==Enum.UserInputState.End then dragging=false end end) end end) f.InputChanged:Connect(function(input) if input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then dragInput=input end end) local conn conn=RunService.RenderStepped:Connect(function() if dragging and dragInput and dragStart and startPos then local delta=dragInput.Position-dragStart local newPos=startPos+Vector2.new(delta.X,delta.Y) f.Position=UDim2.new(0,newPos.X,0,newPos.Y) end end) f.AncestryChanged:Connect(function() if not f.Parent and conn then conn:Disconnect() end end) end return f end;local MobileBtn=Instance.new(\"TextButton\",Panel) MobileBtn.Size=UDim2.new(0,100,0,30) MobileBtn.Position=UDim2.new(1,-110,1,5) MobileBtn.BackgroundColor3=Theme.Button MobileBtn.TextColor3=Theme.Text MobileBtn.Font=Enum.Font.GothamBold MobileBtn.TextSize=14 MobileBtn.Text=\"Mobile: OFF\" roundify(MobileBtn,10) stroke(MobileBtn,Theme.Accent,1,0.5) MobileBtn.MouseButton1Click:Connect(function() mobileMode=not mobileMode MobileBtn.Text=mobileMode and \"Mobile: ON\" or \"Mobile: OFF\" if mobileMode then pcall(function()TweenService:Create(Panel,TweenInfo.new(0.3),{Size=UDim2.new(0,160,0,100)}):Play()end) Panel.Position=UDim2.new(0,20,0.6,0) btnM1.Visible=false btnEmote.Visible=false pcall(function()TweenService:Create(btnUnload,TweenInfo.new(0.3),{Position=UDim2.new(0,12,0,54)}):Play()end) floats={} table.insert(floats,createFloat(btnM1,1)) table.insert(floats,createFloat(btnEmote,2)) else for _,f in ipairs(floats)do pcall(function()TweenService:Create(f,TweenInfo.new(0.2),{BackgroundTransparency=1,TextTransparency=1}):Play()end) task.wait(0.3) pcall(function()f:Destroy()end) end floats={} pcall(function()TweenService:Create(Panel,TweenInfo.new(0.3),{Size=UDim2.new(0,190,0,200)}):Play()end) Panel.Position=UDim2.new(0,20,0.5,0) btnM1.Visible=true btnEmote.Visible=true pcall(function()TweenService:Create(btnUnload,TweenInfo.new(0.3),{Position=UDim2.new(0,12,0,154)}):Play()end) end end);applyTheme();local connInput=UIS.InputBegan:Connect(function(input,gpe) if gpe then return end if UIS:GetFocusedTextBox() then return end if input.UserInputType~=Enum.UserInputType.Keyboard then return end if input.KeyCode==KEYBINDS.M1_RESET then pcall(doM1Reset) elseif input.KeyCode==KEYBINDS.EMOTE_DASH then pcall(doEmoteDash) end end) table.insert(getgenv().connections,connInput)\n        ")()
-    end,
-})
-
-tbl4.M1Reset:Toggle({
-    Title = "No End Lag",
-    Flag = "Save38",
-    Value = tbl2.noEndLag,
-    Callback = function(noEndLag)
-        tbl2.noEndLag = noEndLag
-
-        if noEndLag then
-            if localPlayer.Character then
-                fn28(localPlayer.Character)
-            end
-
-            lib:Notify({Title = "No End Lag", Content = "Enabled", Duration = 2})
-        else
-            if connection4 then
-                connection4:Disconnect()
-                connection4 = nil
-            end
-
-            flag3 = false
-            lib:Notify({Title = "No End Lag", Content = "Disabled", Duration = 2})
-        end
-    end,
-})
 
 tbl4.InstantTwisted:Paragraph({
     Title = "Instant Twisted",
@@ -10680,371 +10329,25 @@ tbl4.AutoCounter:Slider({
     end,
 })
 
-tbl4.YOYO:Paragraph({
-    Title = "Kiba Tech",
-    Desc = "uhh dash and look up...idk :3",
-    Image = "lucide:crosshair",
-    ImageSize = 20,
-    Color = Color3.fromHex("#ff6b6b"),
-})
 
-tbl4.YOYO:Toggle({
-    Title = "Enable Kiba Tech",
-    Flag = "Save42",
-    Value = tbl2.yoyo,
-    Callback = function(yoyo)
-        tbl2.yoyo = yoyo
 
-        if yoyo then
-            if localPlayer.Character then
-                setupYOYOCharacter(localPlayer.Character)
-            end
-        else
-            yoyoDetach()
 
-            if tbl3.yoyo then
-                tbl3.yoyo:Disconnect()
-                tbl3.yoyo = nil
-            end
-        end
-    end,
-})
 
-tbl4.TechHelper:Paragraph({
-    Title = "Tech Helper",
-    Desc = "helps with techs....duhh",
-    Image = "lucide:hand-helping",
-    ImageSize = 20,
-    Color = Color3.fromHex("#a29bfe"),
-})
 
-tbl4.TechHelper:Toggle({
-    Title = "Enable Feature",
-    Flag = "Save43",
-    Value = tbl2.techHelper,
-    Callback = function(techHelper)
-        tbl2.techHelper = techHelper
 
-        if techHelper then
-            setupTechHelper()
-        elseif tbl3.techHelper then
-            tbl3.techHelper:Disconnect()
-            tbl3.techHelper = nil
-        end
-    end,
-})
 
-tbl4.TechHelper:Slider({
-    Title = "Tech Helper Delay (ms)",
-    Flag = "Save44",
-    Value = {Min = 100, Max = 500, Default = tbl.techHelperDelay * 1000},
-    Callback = function(arg)
-        tbl.techHelperDelay = tonumber(arg) / 1000
-    end,
-})
 
-tbl4.TechHelper:Slider({
-    Title = "Tech Helper Hold (ms)",
-    Flag = "Save45",
-    Value = {Min = 50, Max = 500, Default = tbl.techHelperHold * 1000},
-    Callback = function(arg)
-        tbl.techHelperHold = tonumber(arg) / 1000
-    end,
-})
 
-tbl4.TechHelper:Toggle({
-    Title = "Tech Helper Look Up",
-    Flag = "Save46",
-    Value = tbl.techHelperLookUp,
-    Callback = function(techHelperLookUp)
-        tbl.techHelperLookUp = techHelperLookUp
-    end,
-})
 
-tbl4.TechHelper:Slider({
-    Title = "Tech Helper Lock Percentage",
-    Value = {Min = 0, Max = 100, Default = tbl.techHelperLockPercent},
-    Callback = function(arg)
-        tbl.techHelperLockPercent = tonumber(arg)
-    end,
-})
 
-tbl4.TechHelper:Divider()
 
-tbl4.TechHelper:Toggle({
-    Title = "Enable M1 Catch",
-    Flag = "Save47",
-    Value = tbl2.m1Catch,
-    Callback = function(m1Catch)
-        tbl2.m1Catch = m1Catch
-        fn17(m1Catch)
-        local v4 = lib
-        local notify_ = v4.Notify
-        local tbl14 = {Title = "M1 Catch"}
-        local content = m1Catch and "Enabled" or "Disabled"
-        tbl14.Content = content
-        tbl14.Duration = 2
-        notify_(v4, tbl14)
-    end,
-})
 
-tbl4.TechHelper:Slider({
-    Title = "M1 Catch Range (studs)",
-    Flag = "Save48",
-    Value = {Min = 2, Max = 20, Default = tbl2.m1Range},
-    Callback = function(arg)
-        local m1Range = tonumber(arg)
-        tbl2.m1Range = m1Range
-    end,
-})
 
-tbl4.TechHelper:Slider({
-    Title = "M1 Catch Hold (ms)",
-    Flag = "Save49",
-    Value = {Min = 10, Max = 1000, Default = tbl2.m1Hold},
-    Callback = function(arg)
-        local m1Hold = tonumber(arg)
-        tbl2.m1Hold = m1Hold
-    end,
-})
 
-tbl4.TechHelper:Slider({
-    Title = "M1 Catch Prediction %",
-    Flag = "Save50",
-    Value = {Min = 0, Max = 100, Default = tbl2.m1Pred},
-    Callback = function(arg)
-        local m1Pred = tonumber(arg)
-        tbl2.m1Pred = m1Pred
-    end,
-})
 
-tbl4.TechHelper:Divider()
 
-tbl4.TechHelper:Toggle({
-    Title = "Fast Dash",
-    Flag = "Save51",
-    Desc = "NOT COMPATIBLE WITH MOST FETURES",
-    Value = tbl2.fastDash,
-    Callback = function(fastDash)
-        tbl2.fastDash = fastDash
 
-        if fastDash then
-            if localPlayer.Character then
-                fn19(localPlayer.Character)
-            end
 
-            lib:Notify({Title = "Fast Dash", Content = "Enabled", Duration = 2})
-        else
-            if tbl3.fastDash then
-                tbl3.fastDash:Disconnect()
-                tbl3.fastDash = nil
-            end
-
-            lib:Notify({Title = "Fast Dash", Content = "Disabled", Duration = 2})
-        end
-    end,
-})
-
-tbl4.TechHelper:Toggle({
-    Title = "Only Torso Collisions",
-    Flag = "Save52",
-    Value = tbl2.onlyTorsoCollisions,
-    Callback = function(onlyTorsoCollisions)
-        tbl2.onlyTorsoCollisions = onlyTorsoCollisions
-        setupOnlyTorsoCollisions()
-        local v4 = lib
-        local notify_ = v4.Notify
-        local tbl14 = {Title = "Only Torso Collisions"}
-        local content = onlyTorsoCollisions and "Only Torso Collisions enabled" or "Only Torso Collisions disabled"
-        tbl14.Content = content
-        tbl14.Duration = 3
-        notify_(v4, tbl14)
-    end,
-})
-
-tbl4.TechHelper:Divider()
-
-tbl4.TechHelper:Toggle({
-    Title = "Enable MouseDash",
-    Flag = "Save53",
-    Value = tbl2.mouseDash,
-    Callback = function(mouseDash)
-        tbl2.mouseDash = mouseDash
-        fn27()
-    end,
-})
-
-tbl4.TechHelper:Slider({
-    Title = "MouseDash Delay (ms)",
-    Flag = "Save54",
-    Value = {Min = 500, Max = 3000, Default = tbl2.mouseDashDelay},
-    Callback = function(mouseDashDelay)
-        tbl2.mouseDashDelay = mouseDashDelay
-    end,
-})
-
-for i, v4 in ipairs({
-    {
-        Name = "Baldy To Sorcerer",
-        URL = "https://raw.githubusercontent.com/Onihub-sigma/OniHub-Gojo-Public/refs/heads/main/Gojo%20Onihub%20Public.txt",
-    },
-    {
-        Name = "GAROU TO V1",
-        URL = "https://raw.githubusercontent.com/Nova2ezz/GarouToV1/refs/heads/main/GarouToV1.txt",
-    },
-    {
-        Name = "SUNG JIN WOO USE NINJA",
-        URL = "https://raw.githubusercontent.com/Nova2ezz/nova2ezz-SungjiWoo/refs/heads/main/Protected_7939201355282604.txt",
-    },
-    {
-        Name = "ATOMIC SAMOURAI TO VERGIL",
-        URL = "https://raw.githubusercontent.com/Nova2ezz/vergilmoveset/refs/heads/main/Protected_9080797627073616.txt",
-    },
-    {
-        Name = "JJS GOJO v3",
-        URL = "https://raw.githubusercontent.com/damir512/jjsgojov3/main/SaitamaToGojoV3_SOURCE-obfuscated_2.txt",
-    },
-    {
-        Name = "GAROU TO KJ",
-        URL = "https://raw.githubusercontent.com/damir512/garoukjv1maybeidk/main/Protected_2460290213750059.txt",
-    },
-    {
-        Name = "MINOS PRIME",
-        URL = "https://raw.githubusercontent.com/S1gmaGuy/MinosPrimeFixed/refs/heads/main/ThefixIsSoSigma",
-    },
-    {
-        Name = "ATOMIC TO YUTA",
-        URL = "https://raw.githubusercontent.com/damir512/AtomicToYuta/main/Protected_8122576078506000.txt",
-    },
-    {
-        Name = "OKRAUN",
-        URL = "https://raw.githubusercontent.com/damir512/hakari/main/Protected_5980408162046394.txt",
-    },
-    {
-        Name = "TODO",
-        URL = "https://raw.githubusercontent.com/Nova2ezz/Todo-moveset/refs/heads/main/Todo",
-    },
-    {
-        Name = "Blady To Mahito",
-        URL = "https://raw.githubusercontent.com/Kenjihin69/Kenjihin69/refs/heads/main/Mahitotsbupdate",
-    },
-    {
-        Name = "Sonic.Exe",
-        URL = "https://raw.githubusercontent.com/Nova2ezz/sonic-exe-moveset-3/refs/heads/main/3",
-    },
-    {
-        Name = "APOPHENIA V2 EDUCATION",
-        URL = "https://raw.githubusercontent.com/Reapvitalized/TSB/main/APOPHENIA.lua",
-    },
-    {
-        Name = "Atomic To Sukuna",
-        URL = "https://raw.githubusercontent.com/zyrask/Nexus-Base/main/atomic-blademaster%20to%20sukuna",
-    },
-    {
-        Name = "Kyra KJ",
-        URL = "https://gist.githubusercontent.com/GoldenHeads25/fe3178dff916f988d319c3bd5e4fc01/raw/b250ee6f967c4e84195a76ab7915fb1d79b53326/gistfile1.txt",
-    },
-    {
-        Name = "Kyra Gojo",
-        URL = "https://raw.githubusercontent.com/skibidtoiletfan2007/BaldBald BaldyToSorcerer/main/Latest.lua",
-    },
-    {
-        Name = "Luffy",
-        URL = "https://github.com/aggiealledge/obfuscated-scripts/raw/refs/heads/main/Protected_7732857839120517.txt",
-    },
-    {
-        Name = "Shinjin",
-        URL = "https://raw.githubusercontent.com/Kenjihin69/Kenjihin69/refs/heads/main/Shinji%20tp%20exploit",
-    },
-    {
-        Name = "SUKUNA",
-        URL = "https://raw.githubusercontent.com/damir512/whendoesbrickdie/main/tspno.txt",
-    },
-    {Name = "Sans", URL = "https://paste.ee/r/rF9d3"},
-    {
-        Name = "Cosminc GAROU",
-        URL = "https://pastebin.com/raw/kT3Z8rse",
-    },
-    {
-        Name = "SONIC .EXE",
-        URL = "https://pastefy.app/4zLt8a2P/raw",
-    },
-    {
-        Name = "WALLY WEST",
-        URL = "https://raw.githubusercontent.com/Nova2ezz/west/refs/heads/main/Protected_4638864115822087.lua.txt",
-    },
-    {Name = "LAIFU", URL = "https://paste.ee/r/Knl1L56b"},
-    {
-        Name = "BEERUS",
-        URL = "https://raw.githubusercontent.com/sparksnaps/Beerus-The-Destroyer/refs/heads/main/Lua",
-    },
-    {
-        Name = "MADARA",
-        URL = "https://raw.githubusercontent.com/LolnotaKid/SCRIPTSBYVEUX/refs/heads/main/BoombasticLol.lua.txt",
-    },
-    {
-        Name = "GoldenHead",
-        URL = "https://raw.githubusercontent.com/Kenjihin69/Kenjihin69/refs/heads/main/Saitama%20to%20golden%20sigma",
-    },
-    {
-        Name = "GOJO moveset BEST",
-        URL = "https://raw.githubusercontent.com/Kenjihin69/Kenjihin69/refs/heads/main/Saitama%20to%20golden%20sigma",
-    },
-    {
-        Name = "MASTERY DEKU",
-        URL = "https://pastebin.com/raw/xKextYP5",
-    },
-    {
-        Name = "TRASHCAN",
-        URL = "https://raw.githubusercontent.com/yes1nt/yes/refs/heads/main/Trashcan%20Man",
-    },
-    {
-        Name = "Star Glitcher (Euphoria)",
-        URL = "https://paste.ee/r/mmQkO",
-    },
-    {
-        Name = "Dio",
-        URL = "https://raw.githubusercontent.com/ThanakritScript/StandUserCilent/refs/heads/main/DioBeta.lua",
-    },
-    {
-        Name = "Mastery Deku",
-        URL = "https://pastebin.com/raw/xKextYP5",
-    },
-    {Name = "A-Train", URL = "https://paste.ee/r/AnZ5j"},
-    {
-        Name = "Goku",
-        URL = "https://rawscripts.net/raw/The-Strongest-Battlegrounds-Goku-Moveset-V2-17977",
-    },
-    {
-        Name = "Shinjuku Yuji",
-        URL = "https://raw.githubusercontent.com/Kenjihin69/Kenjihin69/refs/heads/main/Yuji%20early%20access",
-    },
-    {
-        Name = "Multiple moves",
-        URL = "https://raw.githubusercontent.com/Reapvitalized/TSB/refs/heads/main/SG_DEMO.lua",
-    },
-    {
-        Name = "1x1x1",
-        URL = "https://gist.githubusercontent.com/GoldenHeads2/900e87ffc32f3c740930ccb106dd6abf/raw/358c5bf0f0a6aa25946718288dab006e3ae7e1d4/gistfile1.txt",
-    },
-    {
-        Name = "Chainsaw Man",
-        URL = "https://gist.githubusercontent.com/GoldenHeads2/0fd8d36993c850f3fac89e5adf793076/raw/ab4f5a42bd0b2e24a32a46301d533ea849ca771c/gistfile1.txt",
-    },
-}) do
-    tbl4.Animations:Button({
-        Title = v4.Name,
-        Callback = function()
-            loadstring(game:HttpGet(v4.URL))()
-
-            lib:Notify({
-                Title = "Animation Loaded",
-                Content = v4.Name .. " animation script loaded",
-                Duration = 3,
-            })
-        end,
-    })
-end
 
 tbl4.Utilities:Paragraph({
     Title = "Utilities",
