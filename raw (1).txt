@@ -163,6 +163,7 @@ do
     tbl2.sideDashSilent = false
     tbl2.sideDashReach = 6.5
     tbl2.sideDashSpeedN = 110
+    tbl2.sideDashAccuracy = 80
     tbl2.sideDashDuration = 0.15
     tbl2.sideDashTargetColorR = 173
     tbl2.sideDashTargetColorG = 216
@@ -5189,13 +5190,162 @@ do
         return dashLV
     end
 
-    setDashVelocity = function(arg, arg2, arg3)
+    -- Hook Dash tuning behind the Side Dash Speed, Stud Range and Accuracy sliders: the speed cap, a dash window sized to the
+    -- distance, and the tracking of a moving target. Everything below only refines the existing dash; it adds no activation path.
+    hookDashTune = {CAP = 0.45, RAMP = 0.05, ping = 0, pingAt = -1}
+
+    hookDashTune.weight = function()
+        return math.clamp((tonumber(tbl2.sideDashAccuracy) or 80) / 100, 0, 1)
+    end
+
+    hookDashTune.speed = function()
+        return math.clamp(tonumber(tbl2.sideDashSpeedN) or 110, 60, 200)
+    end
+
+    hookDashTune.flat = function(vector)
+        return Vector3.new(vector.X, 0, vector.Z)
+    end
+
+    -- How fast the dash closes on its point: the original time constant at 0 accuracy, a tight one at 100.
+    hookDashTune.tau = function(duration, weight, dt)
+        return math.max(duration * (1 - weight) + 0.05 * weight, (dt or 1 / 60) * 1.5)
+    end
+
+    -- Half the round trip in seconds, read twice a second. The target is seen that late.
+    hookDashTune.getPing = function()
+        local now = os.clock()
+
+        if now - hookDashTune.pingAt >= 0.5 then
+            hookDashTune.pingAt = now
+
+            local ok_, value = pcall(function()
+                return game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
+            end)
+
+            hookDashTune.ping = ok_ and type(value) == "number" and math.clamp(value / 2000, 0, 0.12) or 0
+        end
+
+        return hookDashTune.ping
+    end
+
+    -- Plan one dash when it starts: which side it goes to (kept for the whole dash), how long the dash window has to be
+    -- to get there at the chosen speed, and the speed (raised only when the target is too far for the longest window).
+    hookDashTune.plan = function(root, targetRoot)
+        local tune = {t0 = os.clock(), speed = hookDashTune.speed()}
+        local range = tbl2.sideDashRange
+        local flatTo = hookDashTune.flat(targetRoot.Position - root.Position)
+        local unit = flatTo.Magnitude > 0.01 and flatTo.Unit or hookDashTune.flat(root.CFrame.LookVector).Unit
+        local jok = Vector3.new(unit.Z, 0, -unit.X)
+        local jok2 = Vector3.new(-unit.Z, 0, unit.X)
+        local pointA = targetRoot.Position + jok * range
+        local pointB = targetRoot.Position + jok2 * range
+        local toA = pointA - root.Position
+        local toB = pointB - root.Position
+        local dirA = toA.Magnitude > 0.01 and toA.Unit or unit
+        local dirB = toB.Magnitude > 0.01 and toB.Unit or unit
+        local rightVector = targetRoot.CFrame.RightVector
+
+        tune.rightFirst = (targetRoot.Position + rightVector * range - root.Position).Magnitude < (targetRoot.Position - rightVector * range - root.Position).Magnitude
+
+        if tune.rightFirst then
+            tune.offset = hookDashTune.flat(jok * range + dirA * tbl2.sideDashReach)
+        else
+            tune.offset = hookDashTune.flat(jok2 * range + dirB * tbl2.sideDashReach)
+        end
+
+        local velocity = hookDashTune.flat(targetRoot.AssemblyLinearVelocity)
+        local from = hookDashTune.flat(root.Position)
+
+        local function distanceAt(seconds)
+            return (hookDashTune.flat(targetRoot.Position) + velocity * seconds + tune.offset - from).Magnitude
+        end
+
+        local seconds = 0.1
+
+        for _ = 1, 3 do
+            seconds = math.clamp(distanceAt(seconds) / tune.speed, 0.04, 1)
+        end
+
+        local duration = tonumber(tbl2.sideDashDuration) or 0.15
+        local settle = 2 * hookDashTune.tau(duration, hookDashTune.weight())
+        local distance = distanceAt(seconds)
+
+        if distance / tune.speed + settle > hookDashTune.CAP then
+            tune.speed = distance / math.max(hookDashTune.CAP - settle, 0.05)
+        end
+
+        tune.dashTime = math.max(duration, math.min(distance / tune.speed + settle, hookDashTune.CAP))
+        return tune
+    end
+
+    -- The target's flat velocity, smoothed. The physics velocity is used while it reports one, the measured one when it does not.
+    hookDashTune.velocity = function(tune, targetRoot, dt)
+        local raw = hookDashTune.flat(targetRoot.AssemblyLinearVelocity)
+        local position = targetRoot.Position
+
+        if tune.lastPosition and dt > 0 then
+            local measured = hookDashTune.flat(position - tune.lastPosition) / dt
+
+            if raw.Magnitude < 1 and measured.Magnitude > 2 then
+                raw = measured
+            end
+        end
+
+        tune.lastPosition = position
+
+        if not tune.velocity then
+            tune.velocity = raw
+        else
+            local keep = (0.65 * hookDashTune.weight()) ^ (math.max(dt, 0) * 60)
+            tune.velocity = raw + (tune.velocity - raw) * keep
+        end
+
+        return tune.velocity
+    end
+
+    -- How far ahead the target is led: the original fixed time at 0 accuracy, the real time of flight plus the delay the target
+    -- is seen with at 100.
+    hookDashTune.lead = function(tune, targetRoot, from)
+        local fixed = tonumber(tbl2.sideDashPrediction) or 0.3
+        local weight = hookDashTune.weight()
+
+        if weight <= 0 then
+            return fixed
+        end
+
+        local velocity = tune.velocity or Vector3.new()
+        local base = hookDashTune.flat(targetRoot.Position) + tune.offset - hookDashTune.flat(from)
+        local seconds = fixed
+
+        for _ = 1, 2 do
+            seconds = math.clamp((base + velocity * seconds).Magnitude / tune.speed, 0.04, 0.5)
+        end
+
+        return fixed * (1 - weight) + (seconds + hookDashTune.getPing()) * weight
+    end
+
+    setDashVelocity = function(arg, arg2, arg3, arg4, arg5)
         local v4 = ensureLV(arg)
         lv = v4
         local vector = Vector3.new(arg2.X, arg.Position.Y, arg2.Z)
         flatTarget = vector
         delta = flatTarget - arg.Position
         local n_ = delta / math.max(arg3, 0.01)
+
+        -- With a tune the dash is limited by Side Dash Speed, eased in over its first frames and tapered into the point.
+        if arg4 then
+            local distance = Vector3.new(delta.X, 0, delta.Z).Magnitude
+
+            if distance < 0.5 then
+                n_ = Vector3.new()
+            else
+                local tau = hookDashTune.tau(arg3, hookDashTune.weight(), arg5)
+                local speed = math.min(arg4.speed, distance / tau)
+                local ramp = math.clamp((os.clock() - arg4.t0 + (arg5 or 0)) / hookDashTune.RAMP, 0.5, 1)
+                n_ = delta.Unit * speed * ramp
+            end
+        end
+
         needed = n_
         lv.VectorVelocity = Vector3.new(needed.X, 0, needed.Z)
     end
@@ -5437,6 +5587,8 @@ do
         if tbl2.sideDashDistance < (targetHRP.CFrame.Position - p.CFrame.Position).Magnitude or not f then
             return
         end
+
+        local tune = hookDashTune.plan(p, targetHRP)
         click = true
         f = false
         noClip = false
@@ -5445,7 +5597,7 @@ do
         dash()
 
         task.spawn(function()
-            task.delay(tbl2.sideDashDuration, function()
+            task.delay(tune.dashTime, function()
                 silent = false
                 m = false
                 noClip = true
@@ -5566,7 +5718,7 @@ do
 
         dashLoop = nil
 
-        local connection3 = game:GetService("RunService").Heartbeat:Connect(function()
+        local connection3 = game:GetService("RunService").Heartbeat:Connect(function(dt)
             if not m then
                 if dashLoop then
                     pcall(function()
@@ -5580,9 +5732,10 @@ do
             end
 
             p = character_.HumanoidRootPart
-            pred = targetHRP.AssemblyLinearVelocity
-            des = targetHRP.Position + jok * tbl2.sideDashRange + pred * tbl2.sideDashPrediction
-            des100 = targetHRP.Position + jok2 * tbl2.sideDashRange + pred * tbl2.sideDashPrediction
+            pred = hookDashTune.velocity(tune, targetHRP, dt)
+            local lead = hookDashTune.lead(tune, targetHRP, p.Position)
+            des = targetHRP.Position + jok * tbl2.sideDashRange + pred * lead
+            des100 = targetHRP.Position + jok2 * tbl2.sideDashRange + pred * lead
             des2 = des + des1 * tbl2.sideDashReach
             des50 = des100 + des70 * tbl2.sideDashReach
             local vector3 = Vector3.new(des50.X, p.Position.Y, des50.Z)
@@ -5591,7 +5744,8 @@ do
             fDes = vector4
             ps = nil
 
-            if (targetHRP.Position + targetHRP.CFrame.RightVector * tbl2.sideDashRange - p.CFrame.Position).Magnitude < (targetHRP.Position + -targetHRP.CFrame.RightVector * tbl2.sideDashRange - p.CFrame.Position).Magnitude then
+            -- The side is the one chosen when the dash began, so the dash never swings across the target.
+            if tune.rightFirst then
                 local cframe = CFrame.new(fDes)
                 ps = cframe
             else
@@ -5599,13 +5753,13 @@ do
                 ps = cframe
             end
 
-            setDashVelocity(p, ps.Position, tbl2.sideDashDuration)
+            setDashVelocity(p, ps.Position, tbl2.sideDashDuration, tune, dt)
         end)
 
         dashLoop = connection3
         sideDashConnections.dashLoop = dashLoop
 
-        task.delay(tbl2.sideDashDuration, function()
+        task.delay(tune.dashTime, function()
             m = false
             stopDash()
         end)
@@ -10140,6 +10294,36 @@ tbl4.SideDash:Toggle({
     Callback = function(sideDashShow)
         tbl2.sideDashShow = sideDashShow
         updateTargetColor()
+    end,
+})
+
+tbl4.SideDash:Slider({
+    Title = "Side Dash Speed",
+    Desc = "How fast the dash moves, in studs per second. Only raised on its own when the target is too far to reach.",
+    Flag = "Save105",
+    Value = {Min = 60, Max = 200, Default = tbl2.sideDashSpeedN},
+    Callback = function(sideDashSpeedN)
+        tbl2.sideDashSpeedN = math.clamp(tonumber(sideDashSpeedN) or 110, 60, 200)
+    end,
+})
+
+tbl4.SideDash:Slider({
+    Title = "Stud Range",
+    Desc = "The furthest target Hook Dash will go for, in studs.",
+    Flag = "Save106",
+    Value = {Min = 10, Max = 60, Default = tbl2.sideDashDistance},
+    Callback = function(sideDashDistance)
+        tbl2.sideDashDistance = math.clamp(tonumber(sideDashDistance) or 35, 10, 60)
+    end,
+})
+
+tbl4.SideDash:Slider({
+    Title = "Accuracy",
+    Desc = "How closely the dash follows a moving target. Low keeps the original loose tracking, high leads the target exactly.",
+    Flag = "Save107",
+    Value = {Min = 0, Max = 100, Default = tbl2.sideDashAccuracy},
+    Callback = function(sideDashAccuracy)
+        tbl2.sideDashAccuracy = math.clamp(tonumber(sideDashAccuracy) or 80, 0, 100)
     end,
 })
 
